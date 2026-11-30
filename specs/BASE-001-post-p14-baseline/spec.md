@@ -281,7 +281,7 @@ These items are flagged for decision, not for automatic documentation updates pe
 
 | Claim | Status |
 |-------|--------|
-| 6 failing DateTeamMatchingIntegrationTests | CONFIRMED. This branch: 6 failed, all in `DateTeamMatchingIntegrationTests`. The same 6 fail on `main` `8858588c1a2c2e7a4927649b7fa56b36b2527e3c` with the same messages. Classification: PREEXISTING (§8). |
+| 6 failing DateTeamMatchingIntegrationTests | CONFIRMED for this baseline (`8858588`, 3 Nov 2026). This branch: 6 failed, all in `DateTeamMatchingIntegrationTests`. The same 6 fail on `main` `8858588c1a2c2e7a4927649b7fa56b36b2527e3c` with the same messages. Classification: PREEXISTING (§8). Since merge `6aca9dbe8190a52388f422129e7eedf36263f0bf` (PR #58) the test uses an in-memory fixture and does not require `matchedge.db` or DataImporter. See `specs/TEST-001-date-team-matching-diagnosis/spec.md`. |
 
 ### 6.6 Hygiene Issues
 
@@ -318,7 +318,7 @@ During verification against the codebase, the following corrections were identif
 |----------------|------------|----------|
 | "FmGlobalCollectOrchestrator.cs (P10)" | Logic is embedded in FmTeamController, not a separate file | `find . -name "FmGlobalCollectOrchestrator.cs"` returns nothing |
 | Test counts (75/75, 149/149, 103/109) | Executed. No run printed 75, 149, or 103/109. Observed: UnitTests 162 passed / 162 total; InfrastructureTests 129 passed / 6 failed / 135 total. SDK 9.0.320, 2026-11-03 11:45:03–11:46:16 America/Lima | COUNTS DO NOT MATCH |
-| "6 FAIL preexistentes" | The six `DateTeamMatchingIntegrationTests` failures on this branch also fail on `main` `8858588` with the same assertion messages when `src/MatchEdge.Api/matchedge.db` is present | PREEXISTING |
+| "6 FAIL preexistentes" | The six `DateTeamMatchingIntegrationTests` failures on this branch also fail on `main` `8858588` with the same assertion messages when `src/MatchEdge.Api/matchedge.db` is present. Historical (3 Nov 2026). Since merge `6aca9dbe8190a52388f422129e7eedf36263f0bf` (PR #58, TEST-001) the test uses an in-memory fixture. | PREEXISTING |
 
 ---
 
@@ -354,6 +354,7 @@ Compared with `main` at `8858588c1a2c2e7a4927649b7fa56b36b2527e3c` (`origin/main
 `src/MatchEdge.Api/matchedge.db` is gitignored (`*.db`). It is present in this working tree and absent from a clean checkout of `8858588`.
 
 - Clean worktree of `8858588`, full `dotnet test`, 2026-11-03 11:47:53–11:48:18 America/Lima: `MatchEdge.UnitTests` total 162, passed 162. `MatchEdge.InfrastructureTests` total 135, passed 127, failed 8. All 8 are `DateTeamMatchingIntegrationTests`, each `System.IO.FileNotFoundException : Database not found at ...\src\MatchEdge.Api\matchedge.db. Run DataImporter first.`
+- Current `main` does not use that path. Since merge `6aca9dbe8190a52388f422129e7eedf36263f0bf` (PR #58, TEST-001) `DateTeamMatchingIntegrationTests` uses an in-memory SQLite fixture. It does not require `src/MatchEdge.Api/matchedge.db` and does not require running DataImporter. See `specs/TEST-001-date-team-matching-diagnosis/spec.md`. The `Run DataImporter first` text in the previous bullet is the 3 Nov 2026 clean-checkout result only.
 - Same worktree after copying that gitignored `matchedge.db` from this working tree, filter `FullyQualifiedName~DateTeamMatchingIntegrationTests`, log written 2026-11-03 11:49:27 America/Lima: total 8, passed 2, failed 6. The six messages match the branch run below. `Matching_WrongDate_ReturnsNull` and `Matching_NonexistentTeam_ReturnsNull` passed, as they did on the branch.
 
 | Test | Error on this branch | On `main` `8858588` with the same `matchedge.db` | Class |
