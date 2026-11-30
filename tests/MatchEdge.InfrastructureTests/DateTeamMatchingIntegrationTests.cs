@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using MatchEdge.Infrastructure.Data;
+using MatchEdge.Infrastructure.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -9,14 +10,119 @@ public class DateTeamMatchingIntegrationTests
 {
     private MatchEdgeDbContext CreateRealDatabaseContext()
     {
-        var dbPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "MatchEdge.Api", "matchedge.db");
-        if (!File.Exists(dbPath))
-            throw new FileNotFoundException($"Database not found at {dbPath}. Run DataImporter first.");
-
+        // Named shared in-memory DB + OpenConnection keeps the store alive for this context.
         var options = new DbContextOptionsBuilder<MatchEdgeDbContext>()
-            .UseSqlite($"Data Source={dbPath}")
+            .UseSqlite($"Data Source=file:DateTeamMatching_{Guid.NewGuid():N}?mode=memory&cache=shared")
             .Options;
-        return new MatchEdgeDbContext(options);
+
+        var context = new MatchEdgeDbContext(options);
+        context.Database.OpenConnection();
+        context.Database.EnsureCreated();
+        SeedHistoricalOdds(context);
+        return context;
+    }
+
+    private static void SeedHistoricalOdds(MatchEdgeDbContext context)
+    {
+        var createdAt = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        context.HistoricalOdds.AddRange(
+            new HistoricalOddsEntity
+            {
+                Source = "FootyStats",
+                SourceMatchId = 1001,
+                MatchDate = new DateTime(2025, 2, 8),
+                TournamentId = 1,
+                Round = 1,
+                HomeTeamId = 101,
+                HomeTeamName = "Alianza Lima",
+                AwayTeamId = 102,
+                AwayTeamName = "Real Garcilaso",
+                HomeWinOdds = 1.85,
+                DrawOdds = 3.40,
+                AwayWinOdds = 4.20,
+                CreatedAt = createdAt
+            },
+            new HistoricalOddsEntity
+            {
+                Source = "FootyStats",
+                SourceMatchId = 1002,
+                MatchDate = new DateTime(2025, 2, 9),
+                TournamentId = 1,
+                Round = 1,
+                HomeTeamId = 103,
+                HomeTeamName = "Alianza Universidad",
+                AwayTeamId = 104,
+                AwayTeamName = "Sporting Cristal",
+                HomeWinOdds = 3.10,
+                DrawOdds = 3.25,
+                AwayWinOdds = 2.20,
+                CreatedAt = createdAt
+            },
+            new HistoricalOddsEntity
+            {
+                Source = "FootyStats",
+                SourceMatchId = 1003,
+                MatchDate = new DateTime(2023, 10, 8),
+                TournamentId = 1,
+                Round = 12,
+                HomeTeamId = 105,
+                HomeTeamName = "Atlético Grau",
+                AwayTeamId = 106,
+                AwayTeamName = "Alianza Atlético",
+                HomeWinOdds = 2.40,
+                DrawOdds = 3.10,
+                AwayWinOdds = 2.90,
+                CreatedAt = createdAt
+            },
+            new HistoricalOddsEntity
+            {
+                Source = "FootyStats",
+                SourceMatchId = 1004,
+                MatchDate = new DateTime(2023, 10, 8),
+                TournamentId = 1,
+                Round = 12,
+                HomeTeamId = 107,
+                HomeTeamName = "ADT",
+                AwayTeamId = 108,
+                AwayTeamName = "Unión Comercio",
+                HomeWinOdds = 2.05,
+                DrawOdds = 3.20,
+                AwayWinOdds = 3.50,
+                CreatedAt = createdAt
+            },
+            new HistoricalOddsEntity
+            {
+                Source = "FootyStats",
+                SourceMatchId = 1005,
+                MatchDate = new DateTime(2023, 10, 8),
+                TournamentId = 1,
+                Round = 12,
+                HomeTeamId = 109,
+                HomeTeamName = "Melgar",
+                AwayTeamId = 110,
+                AwayTeamName = "Cienciano",
+                HomeWinOdds = 1.95,
+                DrawOdds = 3.30,
+                AwayWinOdds = 3.80,
+                CreatedAt = createdAt
+            },
+            new HistoricalOddsEntity
+            {
+                Source = "FootyStats",
+                SourceMatchId = 1006,
+                MatchDate = new DateTime(2024, 1, 28),
+                TournamentId = 1,
+                Round = 1,
+                HomeTeamId = 101,
+                HomeTeamName = "Alianza Lima",
+                AwayTeamId = 111,
+                AwayTeamName = "César Vallejo",
+                HomeWinOdds = 1.70,
+                DrawOdds = 3.60,
+                AwayWinOdds = 4.80,
+                CreatedAt = createdAt
+            });
+        context.SaveChanges();
     }
 
     private static string NormalizeTeamName(string name)
