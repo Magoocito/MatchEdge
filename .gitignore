@@ -84,3 +84,10 @@ Desktop.ini
 chrome-profile-footymetrics/
 tmp/fm/
 chrome-profile/
+
+# CHORE-001: scraping/test run leftovers
+chrome-profile-*-run*/
+pw-run-*/
+arb/
+footy/
+tmp/
