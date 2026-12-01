@@ -21,7 +21,7 @@ public class DixonColesTauTests
     [InlineData(4, 4)]
     public void Tau_WithZeroRho_IsOneForEveryCell(int x, int y)
     {
-        Assert.Equal(0.0, DixonColes.Tau(x, y, LambdaHome, LambdaAway, 0d));
+        Assert.Equal(1.0, DixonColes.Tau(x, y, LambdaHome, LambdaAway, 0d));
     }
 
     [Fact]
