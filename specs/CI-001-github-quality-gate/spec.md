@@ -28,5 +28,15 @@ Introduce a minimal automated quality gate for MatchEdge pull request
 - SDK: 8.0.x y 9.0.x. Motivo: `MatchEdge.InfrastructureTests` apunta a net9.0 y el resto de proyectos a net8.0; sin ambos SDK no compila la solución completa.
 
 
-## Constitution Check
-(se llena al cierre)
+## Constitution Check — PASS
+- §5 Spec First: spec.md creado antes del workflow (commit 7cc6ccc).
+- §14 Docs=State: spec y PR #60 reflejan lo hecho.
+- §19 Convergence: alcance = AC de #51; sin deploy/releases.
+- §20: este bloque.
+
+## Evidencia AC
+1. Workflow existe: .github/workflows/build-and-test.yml
+2. Build automático en PR/push: https://github.com/Magoocito/MatchEdge/actions/runs/46709896164/job/142866164358
+3. Tests de MatchEdge.sln corren: artifact test-results (.trx) en la corrida verde
+4. Falla => rojo: https://github.com/Magoocito/MatchEdge/actions/runs/46706567484/job/142854228634 (4843d79); revert f70f556 vuelve a verde; ruleset en main exige build-and-test
+5. Sin secretos ni rutas C:\: revisado en el yml
