@@ -1,89 +1,75 @@
+![build-and-test](https://github.com/Magoocito/MatchEdge/actions/workflows/build-and-test.yml/badge.svg)
+
 # MatchEdge
 
-REST API for retrieving and exposing football team statistics, built with ASP.NET Core and Clean Architecture.
+Experimental .NET backend that collects football match data and odds to explore betting analytics. Personal research project.
 
-## Overview
+## Status
 
-MatchEdge aggregates team performance data from external sports data providers and exposes it through a versioned HTTP API suitable for downstream analytics, betting models, and operational tooling.
+Experimental (constitution §2). The repo has 297 xUnit test cases in `tests/`; CI runs them on every pull request. Some core services (`BankrollManager`, `OrchestratorService`, `PipelineWorker`) have no tests yet. Backtests (Liga 1 Perú 2023–2025, `docs/KNOWN_ISSUES.md`) show the betting market outperforms the current models; no model is validated.
 
 ## Architecture
 
-The solution follows a layered Clean Architecture layout:
+Clean Architecture in four projects, dependencies pointing inward:
 
-| Layer | Project | Responsibility |
-| --- | --- | --- |
-| Presentation | `MatchEdge.Api` | ASP.NET Core Web API, controllers, Swagger |
-| Application | `MatchEdge.Application` | Use cases and service contracts |
-| Domain | `MatchEdge.Domain` | Core models and business entities |
-| Infrastructure | `MatchEdge.Infrastructure` | External integrations and technical adapters |
-| Tests | `MatchEdge.UnitTests` | Unit test project (xUnit) |
+- `MatchEdge.Domain`: models for matches, teams, stats and odds.
+- `MatchEdge.Application`: use cases and abstractions (e.g. `ValueBetCalculator`).
+- `MatchEdge.Infrastructure`: EF Core (SQLite), external data clients, background services, scoring.
+- `MatchEdge.Api`: ASP.NET Core Web API with Swagger.
 
-## Technology Stack
+Probability, value and scoring logic live in Application and Infrastructure, not in Domain.
 
-- .NET 8
-- ASP.NET Core Web API
-- Swagger / OpenAPI (Swashbuckle)
-- xUnit (test scaffold)
-- Visual Studio 2022 / VS Code
+## Tech stack
 
-## Prerequisites
+- .NET 8 (app, UnitTests) and .NET 9 (InfrastructureTests, most tools)
+- ASP.NET Core Web API, Swagger (Swashbuckle)
+- EF Core 8 with SQLite
+- Microsoft Playwright (browser automation)
+- xUnit, GitHub Actions
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- `curl.exe` available on the system `PATH` (used by the SofaScore HTTP adapter on Windows)
+## Project structure
 
-## Getting Started
-
-```bash
-# Restore dependencies and build
-dotnet build MatchEdge.sln
-
-# Run the API
-dotnet run --project src/MatchEdge.Api/MatchEdge.Api.csproj
+```
+src/      Api, Application, Domain, Infrastructure
+tests/    UnitTests (net8), InfrastructureTests (net9)
+tools/    Experimental console utilities (not in the solution)
+specs/    Specs per change
+data/     Local datasets used by tools
 ```
 
-In Development, Swagger UI is available at `/swagger`.
+## Getting started
 
-## Configuration
+Requirements: .NET 8 SDK and .NET 9 SDK.
 
-Application settings live under `src/MatchEdge.Api/appsettings.json`:
-
-```json
-{
-  "SofaScore": {
-    "BaseUrl": "https://www.sofascore.com/api/v1/"
-  }
-}
+```powershell
+dotnet build MatchEdge.sln -c Release
+dotnet test MatchEdge.sln -c Release
+powershell src\MatchEdge.Api\bin\Release\net8.0\playwright.ps1 install
+dotnet run --project src\MatchEdge.Api
+# Swagger: http://localhost:5272/swagger
 ```
 
-Override values per environment using `appsettings.Development.json` or user secrets for local development.
+To run without the background collector:
 
-## API
-
-### Get team statistics
-
-```http
-GET /api/TeamStatistics?teamId={teamId}&tournamentId={tournamentId}&seasonId={seasonId}
+```powershell
+dotnet run --project src\MatchEdge.Api --Pipeline:LegacyWorker:Enabled=false
 ```
 
-Returns aggregated team statistics for the requested team, tournament, and season. Responds with `404 Not Found` when no data is available.
+Database: EF Core uses SQLite (`matchedge.db`, relative to the working directory). `FmSnapshotStore` and `FmOutcomeStore` use a fixed path: `C:\Services\MatchEdge\matchedge.db`.
 
-## Solution Structure
+### Warnings
 
-```text
-MatchEdge/
-├── src/
-│   ├── MatchEdge.Api/
-│   ├── MatchEdge.Application/
-│   ├── MatchEdge.Domain/
-│   └── MatchEdge.Infrastructure/
-├── tests/
-│   └── MatchEdge.UnitTests/
-├── MatchEdge.sln
-└── README.md
-```
+- `PipelineWorker` starts with the host. Every hour between 10:00 and 22:00 UTC it runs the daily pipeline: Playwright against FootyMetrics. Disable it with `Pipeline:LegacyWorker:Enabled=false`.
+- SofaScore is not part of that startup. Its reads come from a use case that fetches `https://www.sofascore.com/api/v1/` inside a Chrome session started beforehand (Cloudflare; not headless, not cloud-ready).
+- Experimental, personal use only. Check each site's terms before running it.
 
-## Development Notes
+## Engineering approach
 
-- Keep domain logic free of infrastructure concerns.
-- Register new services in `Program.cs` using explicit dependency injection.
-- Do not commit build artifacts (`bin/`, `obj/`), IDE state (`.vs/`), or user-specific project files.
+- Non-trivial behavior changes start with a spec (constitution §5). Specs live in `specs/` with goal, scope, acceptance criteria and non-goals.
+- Project rules: `.specify/memory/constitution.md`.
+- CI: `.github/workflows/build-and-test.yml` builds and tests `MatchEdge.sln` in Release on every pull request and push to `main`. The repository ruleset requires this check to merge into `main`.
+
+## Where we're heading
+
+The code already compares an estimated probability with the odds (edge and expected value) in `ValueBetCalculator` and `FootyMetricsScoringEngine`. Research in progress: estimating the market value of odds and detecting surebets (not implemented). No model is validated.
+
