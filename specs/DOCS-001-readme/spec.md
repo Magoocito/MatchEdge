@@ -15,15 +15,15 @@ Redesign the public MatchEdge README so another developer can understand the pro
 
 ## Acceptance Criteria
 
-- [ ] README accurately reflects the post-P14 baseline.
-- [ ] Concise project description.
-- [ ] Architecture overview.
-- [ ] Technology stack.
-- [ ] Project structure.
-- [ ] Getting started.
-- [ ] Engineering approach.
-- [ ] Current experimental/validation status stated accurately.
-- [ ] Internal phase history is not dumped into the public README.
+- [x] README accurately reflects the post-P14 baseline.
+- [x] Concise project description.
+- [x] Architecture overview.
+- [x] Technology stack.
+- [x] Project structure.
+- [x] Getting started.
+- [x] Engineering approach.
+- [x] Current experimental/validation status stated accurately.
+- [x] Internal phase history is not dumped into the public README.
 
 ## Non-Goals
 
