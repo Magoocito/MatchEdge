@@ -12,11 +12,11 @@ Una sola connection string configurable, compartida por EF y los dos stores.
 - README: sección Database explica cómo apuntar a la DB local vía `appsettings.Development.json`.
 
 ## Acceptance Criteria
-- [ ] Ninguna ruta de DB fija en `src/`.
-- [ ] EF y los dos stores usan la misma connection string.
-- [ ] Test verifica que los stores reciben la connection string configurada.
+- [x] Ninguna ruta de DB fija en `src/`.
+- [x] EF y los dos stores usan la misma connection string.
+- [x] Test verifica que los stores reciben la connection string configurada.
 - [ ] CI `build-and-test` verde.
-- [ ] README actualizado.
+- [x] README actualizado.
 
 ## Non-Goals
 - No migrar, mover ni fusionar archivos .db.
