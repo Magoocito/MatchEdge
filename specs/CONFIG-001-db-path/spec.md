@@ -15,7 +15,7 @@ Una sola connection string configurable, compartida por EF y los dos stores.
 - [x] Ninguna ruta de DB fija en `src/`.
 - [x] EF y los dos stores usan la misma connection string.
 - [x] Test verifica que los stores reciben la connection string configurada.
-- [ ] CI `build-and-test` verde.
+- [x] CI `build-and-test` verde.
 - [x] README actualizado.
 
 ## Non-Goals
@@ -24,4 +24,4 @@ Una sola connection string configurable, compartida por EF y los dos stores.
 - No tocar `tools/`.
 
 ## Constitution Check
-Pendiente (se marca PASS antes de cerrar).
+Pass
