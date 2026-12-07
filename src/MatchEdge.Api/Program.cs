@@ -46,8 +46,11 @@ builder.WebHost.ConfigureKestrel(options =>
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 
+var connStr = builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("Missing ConnectionStrings:Default");
+
 builder.Services.AddDbContext<MatchEdgeDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
+    options.UseSqlite(connStr));
 
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ISeasonService, SofaScoreBrowserSeasonService>();
@@ -110,10 +113,7 @@ builder.Services.AddScoped<FootyMetricsBrowserClient>();
 builder.Services.AddScoped<IFootyMetricsClient>(sp => sp.GetRequiredService<FootyMetricsBrowserClient>());
 builder.Services.AddSingleton<FmNavigator>();
 builder.Services.AddSingleton<FmFixtureCatalog>();
-builder.Services.AddSingleton(_ => new FmSnapshotStore(
-    "Data Source=C:\\Services\\MatchEdge\\matchedge.db"));
-builder.Services.AddSingleton(_ => new FmOutcomeStore(
-    "Data Source=C:\\Services\\MatchEdge\\matchedge.db"));
+builder.Services.AddFmStores(connStr);
 builder.Services.AddScoped<IFmFixtureResolver, FmFixtureResolver>();
 builder.Services.AddScoped<IFmFixtureSnapshotService, FmFixtureSnapshotService>();
 builder.Services.AddScoped<IFmOutcomeResolver, FmOutcomeResolver>();

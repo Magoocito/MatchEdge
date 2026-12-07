@@ -55,13 +55,21 @@ To run without the background collector:
 dotnet run --project src\MatchEdge.Api --Pipeline:LegacyWorker:Enabled=false
 ```
 
-Database: EF Core uses SQLite (`matchedge.db`, relative to the working directory). `FmSnapshotStore` and `FmOutcomeStore` use a fixed path: `C:\Services\MatchEdge\matchedge.db`.
-
 ### Warnings
 
 - `PipelineWorker` starts with the host. Every hour between 10:00 and 22:00 UTC it runs the daily pipeline: Playwright against FootyMetrics. Disable it with `Pipeline:LegacyWorker:Enabled=false`.
 - SofaScore is not part of that startup. Its reads come from a use case that fetches `https://www.sofascore.com/api/v1/` inside a Chrome session started beforehand (Cloudflare; not headless, not cloud-ready).
 - Experimental, personal use only. Check each site's terms before running it.
+
+## Database
+
+EF Core (`MatchEdgeDbContext`), `FmSnapshotStore` and `FmOutcomeStore` share one connection string: `ConnectionStrings:Default`.
+
+`src/MatchEdge.Api/appsettings.json` keeps a relative path (`Data Source=matchedge.db`) so CI does not depend on a machine-specific file.
+
+Local development overrides that value in `appsettings.Development.json`, which is not committed. Point `Default` at the SQLite file you want both EF and the FootyMetrics stores to use.
+
+The Windows Service does not load the Development file. Set an absolute path in the `appsettings.json` deployed with the service, or set the environment variable `ConnectionStrings__Default`.
 
 ## Engineering approach
 

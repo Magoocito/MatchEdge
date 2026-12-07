@@ -20,6 +20,7 @@ public class FootyMetricsTestController : ControllerBase
     private readonly IOrchestratorService _orchestrator;
     private readonly IWebHostEnvironment _env;
     private readonly ILogger<FootyMetricsTestController> _logger;
+    private readonly string _connectionString;
 
     public FootyMetricsTestController(
         FootyMetricsBrowserManager browserManager,
@@ -31,7 +32,8 @@ public class FootyMetricsTestController : ControllerBase
         IBankrollManager bankroll,
         IOrchestratorService orchestrator,
         IWebHostEnvironment env,
-        ILogger<FootyMetricsTestController> logger)
+        ILogger<FootyMetricsTestController> logger,
+        IConfiguration configuration)
     {
         _browserManager = browserManager;
         _collector = collector;
@@ -43,6 +45,8 @@ public class FootyMetricsTestController : ControllerBase
         _orchestrator = orchestrator;
         _env = env;
         _logger = logger;
+        _connectionString = configuration.GetConnectionString("Default")
+            ?? throw new InvalidOperationException("Missing ConnectionStrings:Default");
     }
 
     private bool EvalAllowed => _env.IsDevelopment();
@@ -1146,7 +1150,7 @@ public class FootyMetricsTestController : ControllerBase
     [HttpPost("bets/register")]
     public async Task<IActionResult> RegisterBet([FromBody] RegisterBetRequest request)
     {
-        using var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=C:\\Services\\MatchEdge\\matchedge.db");
+        using var connection = new Microsoft.Data.Sqlite.SqliteConnection(_connectionString);
         await connection.OpenAsync();
 
         var insertCmd = connection.CreateCommand();
@@ -1177,7 +1181,7 @@ public class FootyMetricsTestController : ControllerBase
     [HttpPost("bets/evaluate")]
     public async Task<IActionResult> EvaluateBet([FromBody] EvaluateBetRequest request)
     {
-        using var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=C:\\Services\\MatchEdge\\matchedge.db");
+        using var connection = new Microsoft.Data.Sqlite.SqliteConnection(_connectionString);
         await connection.OpenAsync();
 
         var updateCmd = connection.CreateCommand();
@@ -1218,7 +1222,7 @@ public class FootyMetricsTestController : ControllerBase
     [HttpGet("bets/today")]
     public async Task<IActionResult> GetTodayBets()
     {
-        using var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=C:\\Services\\MatchEdge\\matchedge.db");
+        using var connection = new Microsoft.Data.Sqlite.SqliteConnection(_connectionString);
         await connection.OpenAsync();
 
         var cmd = connection.CreateCommand();
@@ -1254,7 +1258,7 @@ public class FootyMetricsTestController : ControllerBase
     [HttpGet("bets/history")]
     public async Task<IActionResult> GetBetHistory([FromQuery] int days = 30)
     {
-        using var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=C:\\Services\\MatchEdge\\matchedge.db");
+        using var connection = new Microsoft.Data.Sqlite.SqliteConnection(_connectionString);
         await connection.OpenAsync();
 
         var cmd = connection.CreateCommand();
@@ -1304,7 +1308,7 @@ public class FootyMetricsTestController : ControllerBase
     [HttpGet("bets/bankroll")]
     public async Task<IActionResult> GetBankroll()
     {
-        using var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=C:\\Services\\MatchEdge\\matchedge.db");
+        using var connection = new Microsoft.Data.Sqlite.SqliteConnection(_connectionString);
         await connection.OpenAsync();
 
         var cmd = connection.CreateCommand();
