@@ -30,7 +30,7 @@ Unificar todos los proyectos de MatchEdge en .NET 10 (LTS hasta nov 2028). .NET 
 - `Microsoft.NET.Test.Sdk` y `Microsoft.Playwright` quedan fuera de la alineación: no siguen la numeración de .NET (no existe 10.x relacionado con el runtime).
 - Las versiones flotantes `8.0.*` se fijan a la versión exacta 10.x para builds reproducibles.
 
-## Constitution Check
+## Constitution Check - PASS
 
 ## Evidencia AC
 SDK local: 11.0.101 (compila `net10.0`). Paquetes `Microsoft.*` → 10.0.16 (última 10.x estable en NuGet).
