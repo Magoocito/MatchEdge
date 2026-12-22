@@ -21,9 +21,9 @@ Probability, value and scoring logic live in Application and Infrastructure, not
 
 ## Tech stack
 
-- .NET 8 (app, UnitTests) and .NET 9 (InfrastructureTests, most tools)
+- .NET 10 (LTS) for all projects (app, tests, tools)
 - ASP.NET Core Web API, Swagger (Swashbuckle)
-- EF Core 8 with SQLite
+- EF Core 10 with SQLite
 - Microsoft Playwright (browser automation)
 - xUnit, GitHub Actions
 
@@ -31,7 +31,7 @@ Probability, value and scoring logic live in Application and Infrastructure, not
 
 ```
 src/      Api, Application, Domain, Infrastructure
-tests/    UnitTests (net8), InfrastructureTests (net9)
+tests/    UnitTests, InfrastructureTests
 tools/    Experimental console utilities (not in the solution)
 specs/    Specs per change
 data/     Local datasets used by tools
@@ -39,12 +39,12 @@ data/     Local datasets used by tools
 
 ## Getting started
 
-Requirements: .NET 8 SDK and .NET 9 SDK.
+Requirements: .NET 10 SDK.
 
 ```powershell
 dotnet build MatchEdge.sln -c Release
 dotnet test MatchEdge.sln -c Release
-powershell src\MatchEdge.Api\bin\Release\net8.0\playwright.ps1 install
+powershell src\MatchEdge.Api\bin\Release\net10.0\playwright.ps1 install
 dotnet run --project src\MatchEdge.Api
 # Swagger: http://localhost:5272/swagger
 ```
