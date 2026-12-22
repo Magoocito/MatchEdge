@@ -27,7 +27,7 @@ Que MatchEdge no ejecute el scraping automático de FootyMetrics salvo que se ac
 - [x] Con `true`, mantiene el comportamiento actual.
 - [x] Hay tests para ausente, `false` y `true`, sin conectarse a FootyMetrics.
 - [x] README actualizado.
-- [ ] CI en verde.
+- [x] CI en verde.
 
 ## Non-Goals
 - Borrar código de FootyMetrics.
@@ -76,4 +76,4 @@ SDK local: 11.0.101 (compila `net10.0`), configuración Debug.
 2. Encendido con `true`: test `Worker_SettingIsTrue_*` (`true`, `True`, `TRUE`) comprueba una llamada con `maxFixtures: 50, topPicksPerFixture: 10, topPicksOverall: 30`. Los mismos casos pasaban con la lógica anterior. No se arrancó la API con el worker encendido.
 3. Tests sin red: `IOrchestratorService` falso y reloj fijo. Contra la lógica anterior fallaban 6 de 9: ausente, vacío, `1` y `yes` ejecutaban el pipeline; `false` y `False` solo por el nuevo texto del log.
 4. README: worker apagado por defecto, cómo activarlo, arranque sin flag, y recuento de tests (307).
-5. CI: pendiente.
+5. CI: build-and-test en verde en el PR #69.
