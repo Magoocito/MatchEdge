@@ -16,7 +16,7 @@ Unificar todos los proyectos de MatchEdge en .NET 10 (LTS hasta nov 2028). .NET 
 - [x] `dotnet build` sin errores nuevos respecto al baseline.
 - [x] `dotnet test`: los mismos tests que el baseline, 0 failed.
 - [x] La API arranca y `/swagger` abre con `Pipeline:LegacyWorker:Enabled=false`.
-- [ ] CI en verde.
+- [x] CI en verde.
 
 ## Non-Goals
 - Refactors o cambios de lógica.
@@ -30,7 +30,7 @@ Unificar todos los proyectos de MatchEdge en .NET 10 (LTS hasta nov 2028). .NET 
 - `Microsoft.NET.Test.Sdk` y `Microsoft.Playwright` quedan fuera de la alineación: no siguen la numeración de .NET (no existe 10.x relacionado con el runtime).
 - Las versiones flotantes `8.0.*` se fijan a la versión exacta 10.x para builds reproducibles.
 
-## Constitution Check — Pendiente
+## Constitution Check
 
 ## Evidencia AC
 SDK local: 11.0.101 (compila `net10.0`). Paquetes `Microsoft.*` → 10.0.16 (última 10.x estable en NuGet).
@@ -47,7 +47,7 @@ SDK local: 11.0.101 (compila `net10.0`). Paquetes `Microsoft.*` → 10.0.16 (úl
 2. Build: `Compilación correcta. 13 Advertencia(s) 0 Errores`; diff de warnings baseline vs después vacío.
 3. Tests: `Superado: 163, Total: 163 - MatchEdge.UnitTests.dll (net10.0)`; `Superado: 135, Total: 135 - MatchEdge.InfrastructureTests.dll (net10.0)`.
 4. API: `dotnet run --project src\MatchEdge.Api --Pipeline:LegacyWorker:Enabled=false` → log `PipelineWorker disabled via Pipeline:LegacyWorker:Enabled=false.`, `Now listening on: http://localhost:5272`; `/swagger` → HTTP 200 text/html; `/swagger/v1/swagger.json` → HTTP 200, OpenAPI 3.0.1, 93 paths.
-5. CI: pendiente de la corrida del PR.
+5. CI: build-and-test en verde.
 
 Observaciones (no bloquean AC, fuera de alcance):
 - tools MatchAnalysis, SegmentAnalysis, ValueAnalysis: nuevo `NU1510` (System.Text.Json ya viene en el framework net10). No se toca: no es `Microsoft.*` y compila.
