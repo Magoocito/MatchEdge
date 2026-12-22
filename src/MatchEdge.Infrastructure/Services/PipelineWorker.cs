@@ -11,6 +11,7 @@ public class PipelineWorker : BackgroundService
     private readonly IServiceProvider _serviceProvider;
     private readonly IConfiguration _configuration;
     private readonly ILogger<PipelineWorker> _logger;
+    private readonly TimeProvider _timeProvider;
 
     private static readonly TimeSpan PipelineInterval = TimeSpan.FromHours(1);
     private static readonly int PipelineStartHour = 10;
@@ -19,22 +20,26 @@ public class PipelineWorker : BackgroundService
     public PipelineWorker(
         IServiceProvider serviceProvider,
         IConfiguration configuration,
-        ILogger<PipelineWorker> logger)
+        ILogger<PipelineWorker> logger,
+        TimeProvider? timeProvider = null)
     {
         _serviceProvider = serviceProvider;
         _configuration = configuration;
         _logger = logger;
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var enabled = !string.Equals(
-            _configuration["Pipeline:LegacyWorker:Enabled"],
-            "false", StringComparison.OrdinalIgnoreCase);
+        var setting = _configuration["Pipeline:LegacyWorker:Enabled"];
+        var enabled = string.Equals(
+            setting, "true", StringComparison.OrdinalIgnoreCase);
         if (!enabled)
         {
             _logger.LogInformation(
-                "PipelineWorker disabled via Pipeline:LegacyWorker:Enabled=false.");
+                "PipelineWorker disabled: Pipeline:LegacyWorker:Enabled={Setting}. " +
+                "Set it to true to enable the worker.",
+                setting is null ? "(not set)" : $"'{setting}'");
             return;
         }
 
@@ -47,7 +52,7 @@ public class PipelineWorker : BackgroundService
         {
             try
             {
-                var now = DateTime.UtcNow;
+                var now = _timeProvider.GetUtcNow().UtcDateTime;
 
                 if (now.Hour >= PipelineStartHour && now.Hour < PipelineEndHour)
                 {
