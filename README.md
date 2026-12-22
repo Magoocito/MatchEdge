@@ -6,7 +6,7 @@ Experimental .NET backend that collects football match data and odds to explore 
 
 ## Status
 
-Experimental (constitution §2). The repo has 297 xUnit test cases in `tests/`; CI runs them on every pull request. Some core services (`BankrollManager`, `OrchestratorService`, `PipelineWorker`) have no tests yet. Backtests (Liga 1 Perú 2023–2025, `docs/KNOWN_ISSUES.md`) show the betting market outperforms the current models; no model is validated.
+Experimental (constitution §2). The repo has 307 xUnit test cases in `tests/`; CI runs them on every pull request. Some core services (`BankrollManager`, `OrchestratorService`) have no tests yet. Backtests (Liga 1 Perú 2023–2025, `docs/KNOWN_ISSUES.md`) show the betting market outperforms the current models; no model is validated.
 
 ## Architecture
 
@@ -49,15 +49,15 @@ dotnet run --project src\MatchEdge.Api
 # Swagger: http://localhost:5272/swagger
 ```
 
-To run without the background collector:
+The FootyMetrics background collector (`PipelineWorker`) is off by default. To turn it on, set `Pipeline:LegacyWorker:Enabled` to `true`:
 
 ```powershell
-dotnet run --project src\MatchEdge.Api --Pipeline:LegacyWorker:Enabled=false
+dotnet run --project src\MatchEdge.Api --Pipeline:LegacyWorker:Enabled=true
 ```
 
 ### Warnings
 
-- `PipelineWorker` starts with the host. Every hour between 10:00 and 22:00 UTC it runs the daily pipeline: Playwright against FootyMetrics. Disable it with `Pipeline:LegacyWorker:Enabled=false`.
+- `PipelineWorker` only runs when `Pipeline:LegacyWorker:Enabled` is `true`; if the setting is missing or has any other value, it stays off and logs it. When on, it runs the daily pipeline every hour between 10:00 and 22:00 UTC: Playwright against FootyMetrics.
 - SofaScore is not part of that startup. Its reads come from a use case that fetches `https://www.sofascore.com/api/v1/` inside a Chrome session started beforehand (Cloudflare; not headless, not cloud-ready).
 - Experimental, personal use only. Check each site's terms before running it.
 
